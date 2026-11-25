@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 
 // A menu-style window attached directly under a status item, like
-// MenuBarExtra(.window): no popover arrow, system menu material, closes on
+// MenuBarExtra(.window): no popover arrow, the system menu background, closes on
 // outside click, Escape, or when Settings takes focus, and follows the
 // SwiftUI content's size.
 @MainActor
@@ -40,12 +40,24 @@ final class MenuBarPanel<Content: View> {
         panel.backgroundColor = .clear
         panel.hasShadow = true
 
-        let background = NSVisualEffectView()
-        background.material = .menu
-        background.blendingMode = .behindWindow
-        background.state = .active
+        // macOS 26 draws the menu bar's menus and Control Center in glass; the old menu material looks grey beside
+        // them, so the panel uses the same glass there, curved like the titled window's 16-point corners.
+        let background: NSView
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.style = .regular
+            glass.cornerRadius = 16
+            glass.contentView = host
+            background = glass
+        } else {
+            let effect = NSVisualEffectView()
+            effect.material = .menu
+            effect.blendingMode = .behindWindow
+            effect.state = .active
+            effect.addSubview(host)
+            background = effect
+        }
         host.translatesAutoresizingMaskIntoConstraints = false
-        background.addSubview(host)
         NSLayoutConstraint.activate([
             host.leadingAnchor.constraint(equalTo: background.leadingAnchor),
             host.trailingAnchor.constraint(equalTo: background.trailingAnchor),

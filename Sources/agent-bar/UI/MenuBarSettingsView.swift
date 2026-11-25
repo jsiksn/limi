@@ -192,11 +192,11 @@ private struct MenuBarGroupEditor: View {
                         store.updateDisplay { $0.editLayout(group.id) { $0.name = String(text.prefix(MenuBarLayout.nameLimit)) } }
                     })).labelsHidden()
                 }
-                Menu {
-                    Button("Delete Group…", role: .destructive) { deleting = true }
-                } label: { Image(systemName: "ellipsis.circle") }
-                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                    .help("Group options")
+                // Deleting is the only option, so it is a button of its own rather than a one-item menu.
+                Button { deleting = true } label: { Image(systemName: "trash") }
+                    .buttonStyle(.borderless).fixedSize()
+                    .help("Delete this group")
+                    .accessibilityLabel("Delete Group")
             }
             // What the group holds comes before how it shows, so its lines read as picked from these.
             GroupMemberSection(group: group)
